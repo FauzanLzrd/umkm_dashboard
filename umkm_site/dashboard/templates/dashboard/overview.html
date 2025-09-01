@@ -1,0 +1,93 @@
+<!-- dashboard/templates/dashboard/overview.html -->
+<!-- Stats Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
+  <div class="bg-white rounded-xl p-6 card-shadow">
+    <div class="flex items-center">
+      <div class="p-3 rounded-full bg-blue-100 text-blue-600"><span class="text-2xl">👥</span></div>
+      <div class="ml-4">
+        <p class="text-sm font-medium text-gray-600">Total Students</p>
+        <p class="text-2xl font-bold text-gray-900">{{ totals.total_students }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-xl p-6 card-shadow">
+    <div class="flex items-center">
+      <div class="p-3 rounded-full bg-green-100 text-green-600"><span class="text-2xl">✅</span></div>
+      <div class="ml-4">
+        <p class="text-sm font-medium text-gray-600">Avg Attendance</p>
+        <p class="text-2xl font-bold text-gray-900">{{ totals.avg_attendance_pct }}%</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-xl p-6 card-shadow">
+    <div class="flex items-center">
+      <div class="p-3 rounded-full bg-yellow-100 text-yellow-600"><span class="text-2xl">📝</span></div>
+      <div class="ml-4">
+        <p class="text-sm font-medium text-gray-600">Assignment Rate</p>
+        <p class="text-2xl font-bold text-gray-900">{{ totals.assignment_rate_pct }}%</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-xl p-6 card-shadow">
+    <div class="flex items-center">
+      <div class="p-3 rounded-full bg-purple-100 text-purple-600"><span class="text-2xl">📈</span></div>
+      <div class="ml-4">
+        <p class="text-sm font-medium text-gray-600">Avg Score</p>
+        <p class="text-2xl font-bold text-gray-900">{{ totals.avg_score }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-xl p-6 card-shadow">
+    <div class="flex items-center">
+      <div class="p-3 rounded-full bg-red-100 text-red-600"><span class="text-2xl">🎯</span></div>
+      <div class="ml-4">
+        <p class="text-sm font-medium text-gray-600">Completion Rate</p>
+        <p class="text-2xl font-bold text-gray-900">{{ totals.completion_rate_pct }}%</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+  <div class="bg-white rounded-xl p-6 card-shadow">
+    <h3 class="text-lg font-semibold text-gray-900 mb-4">Performance by Location</h3>
+    <div class="h-64"><canvas id="locationChart"></canvas></div>
+  </div>
+  <div class="bg-white rounded-xl p-6 card-shadow">
+    <h3 class="text-lg font-semibold text-gray-900 mb-4">Training Progress Overview</h3>
+    <div class="h-64 flex items-center justify-center"><canvas id="progressChart"></canvas></div>
+  </div>
+</div>
+
+<!-- KPIs -->
+<div class="bg-white rounded-xl p-6 card-shadow">
+  <h3 class="text-lg font-semibold text-gray-900 mb-6">Key Performance Indicators</h3>
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="text-center p-4 bg-blue-50 rounded-lg">
+      <div class="text-3xl font-bold text-blue-600 mb-2">{{ totals.avg_attendance_pct }}%</div>
+      <div class="text-sm text-gray-600 mb-2">Average Attendance Rate</div>
+      <div class="w-full bg-blue-200 rounded-full h-2">
+        <div class="bg-blue-600 h-2 rounded-full" style="width: {{ totals.avg_attendance_pct }}%"></div>
+      </div>
+    </div>
+    <div class="text-center p-4 bg-green-50 rounded-lg">
+      <div class="text-3xl font-bold text-green-600 mb-2">{{ totals.assignment_rate_pct }}%</div>
+      <div class="text-sm text-gray-600 mb-2">Assignment Submission Rate</div>
+      <div class="w-full bg-green-200 rounded-full h-2">
+        <div class="bg-green-600 h-2 rounded-full" style="width: {{ totals.assignment_rate_pct }}%"></div>
+      </div>
+    </div>
+    <div class="text-center p-4 bg-purple-50 rounded-lg">
+      <div class="text-3xl font-bold text-purple-600 mb-2">+12.3</div>
+      <div class="text-sm text-gray-600 mb-2">Avg Pre-Post Test Improvement</div>
+      <div class="w-full bg-purple-200 rounded-full h-2">
+        <div class="bg-purple-600 h-2 rounded-full" style="width: 82%"></div>
+      </div>
+    </div>
+  </div>
+</div>

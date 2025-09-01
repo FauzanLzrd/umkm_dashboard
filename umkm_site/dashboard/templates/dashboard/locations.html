@@ -1,0 +1,19 @@
+<!-- dashboard/templates/dashboard/locations.html -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+  {% for loc in locations_meta %}
+  <div class="bg-white rounded-xl p-6 card-shadow border-l-4 {% if loc.key == 'jakarta' %}border-blue-500{% elif loc.key == 'surabaya' %}border-green-500{% else %}border-purple-500{% endif %}">
+    <h3 class="text-lg font-semibold text-gray-900 mb-4">{{ loc.name }} Training Center</h3>
+    <div class="space-y-3">
+      <div class="flex justify-between"><span class="text-sm text-gray-600">Students:</span><span class="font-medium">{{ loc.students }}</span></div>
+      <div class="flex justify-between"><span class="text-sm text-gray-600">Avg Attendance:</span><span class="font-medium text-green-600">{{ loc.attendance }}%</span></div>
+      <div class="flex justify-between"><span class="text-sm text-gray-600">Assignment Rate:</span><span class="font-medium text-blue-600">{{ loc.assign_rate }}%</span></div>
+      <div class="flex justify-between"><span class="text-sm text-gray-600">Avg Score:</span><span class="font-medium text-purple-600">{{ loc.avg_score }}</span></div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="bg-white rounded-xl p-6 card-shadow">
+  <h3 class="text-lg font-semibold text-gray-900 mb-4">Location Comparison</h3>
+  <div class="h-64"><canvas id="locationComparisonChart"></canvas></div>
+</div>

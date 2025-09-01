@@ -1,0 +1,73 @@
+# Django #
+*.log
+*.pot
+*.pyc
+__pycache__/
+db.sqlite3
+media/
+staticfiles/
+.env
+.env.*
+
+# If you use Django migrations cache
+*/migrations/__pycache__/
+*/migrations/*.py[cod]
+*/migrations/*.pyc
+
+# Python #
+*.py[cod]
+*$py.class
+__pycache__/
+
+# Distribution / packaging #
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environments #
+.env/
+.venv/
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Pytest / Coverage #
+.pytest_cache/
+.coverage
+.tox/
+nosetests.xml
+coverage.xml
+htmlcov/
+
+# VS Code / PyCharm #
+.vscode/
+.idea/
+
+# OS generated #
+.DS_Store
+Thumbs.db
+
+# MyPy / Pyre #
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+
+# Docker #
+*.pid
+*.seed
+*.pid.lock
