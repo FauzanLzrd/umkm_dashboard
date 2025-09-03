@@ -1,45 +1,100 @@
 # dashboard/views.py
 from django.shortcuts import render
+from .csv_loader import load_all
+
+def _pct(n, d): 
+    return round((n/d)*100, 1) if d else 0.0
 
 def index(request):
-    modules = [
-        {"id":1,"name":"Business Fundamentals","attendance":92,"preTest":65,"postTest":78,"assignmentRate":85,"avgScore":82},
-        {"id":2,"name":"Financial Management","attendance":89,"preTest":58,"postTest":75,"assignmentRate":78,"avgScore":79},
-        {"id":3,"name":"Marketing Basics","attendance":87,"preTest":62,"postTest":80,"assignmentRate":82,"avgScore":81},
-        {"id":4,"name":"Digital Marketing","attendance":85,"preTest":55,"postTest":73,"assignmentRate":75,"avgScore":76},
-        {"id":5,"name":"Business Planning","attendance":88,"preTest":60,"postTest":77,"assignmentRate":73,"avgScore":78},
-        {"id":6,"name":"Legal Aspects","attendance":83,"preTest":52,"postTest":69,"assignmentRate":68,"avgScore":72},
-        {"id":7,"name":"Operations Management","attendance":86,"preTest":57,"postTest":74,"assignmentRate":71,"avgScore":75},
-        {"id":8,"name":"Customer Service","attendance":90,"preTest":63,"postTest":81,"assignmentRate":80,"avgScore":83},
-        {"id":9,"name":"Technology Integration","attendance":82,"preTest":48,"postTest":68,"assignmentRate":65,"avgScore":70},
-        {"id":10,"name":"Growth Strategies","attendance":84,"preTest":59,"postTest":76,"assignmentRate":69,"avgScore":74},
-    ]
+    modules, students_raw, progress_by_student = load_all()
 
-    students = [
-        {"id":1,"name":"Sarah Johnson","email":"sarah.j@email.com","location":"jakarta","attendance":9,"assignments":8,"avgScore":85.2,"status":"excellent"},
-        {"id":2,"name":"Michael Chen","email":"m.chen@email.com","location":"surabaya","attendance":8,"assignments":7,"avgScore":78.5,"status":"good"},
-        {"id":3,"name":"Emma Rodriguez","email":"emma.r@email.com","location":"bandung","attendance":10,"assignments":9,"avgScore":92.1,"status":"excellent"},
-        {"id":4,"name":"David Kim","email":"d.kim@email.com","location":"jakarta","attendance":7,"assignments":5,"avgScore":65.8,"status":"needs-improvement"},
-        {"id":5,"name":"Lisa Thompson","email":"lisa.t@email.com","location":"surabaya","attendance":9,"assignments":8,"avgScore":81.7,"status":"good"},
-        {"id":6,"name":"James Wilson","email":"j.wilson@email.com","location":"bandung","attendance":6,"assignments":4,"avgScore":58.3,"status":"needs-improvement"},
-        {"id":7,"name":"Maria Garcia","email":"maria.g@email.com","location":"jakarta","attendance":10,"assignments":10,"avgScore":88.9,"status":"excellent"},
-        {"id":8,"name":"Robert Brown","email":"r.brown@email.com","location":"surabaya","attendance":8,"assignments":7,"avgScore":74.2,"status":"good"},
-    ]
+    num_modules = len(modules)
+    num_students = len(students_raw)
 
-    context = {
-        "modules": modules,
-        "students": students,
-        "totals": {
-            "total_students": 125,
-            "avg_attendance_pct": 87,
-            "assignment_rate_pct": 73,
-            "avg_score": 78.5,
-            "completion_rate_pct": 68,
-        },
-        "locations_meta": [
-            {"key":"jakarta","name":"Jakarta","students":45,"attendance":89,"assign_rate":78,"avg_score":81.2},
-            {"key":"surabaya","name":"Surabaya","students":38,"attendance":85,"assign_rate":71,"avg_score":76.8},
-            {"key":"bandung","name":"Bandung","students":42,"attendance":87,"assign_rate":69,"avg_score":77.9},
-        ]
+    # ---- Enrich students for the table (so JS can render without guessing) ----
+    students = []
+    total_attended = total_submitted = total_score_sum = total_score_cnt = 0
+    completed_all = 0
+
+    # Per-location aggregates (derived for locations_meta)
+    per_loc = {}  # key -> {'name','students','attended','submitted','score_sum','score_cnt'}
+
+    def loc_key(x): return (x or "").strip().lower()
+    def loc_name(x): return (x or "").strip().title()
+
+    for s in students_raw:
+        sid = s["id"]
+        prog = progress_by_student.get(sid, [])
+
+        attended_cnt = sum(1 for r in prog if r["attended"])
+        submitted_cnt = sum(1 for r in prog if r["submitted"] and r["score"] is not None)
+        scores = [r["score"] for r in prog if r["score"] is not None]
+        avg_score = round(sum(scores)/len(scores), 1) if scores else 0.0
+        status = "excellent" if avg_score >= 85 else ("good" if avg_score >= 70 else "needs-improvement")
+
+        students.append({
+            "id": sid,
+            "name": s["name"],
+            "email": s["email"],
+            "location": s["location"].lower(),
+            "attendance": attended_cnt,
+            "assignments": submitted_cnt,
+            "avgScore": avg_score,
+            "status": status,
+        })
+
+        total_attended += attended_cnt
+        total_submitted += submitted_cnt
+        total_score_sum += sum(scores)
+        total_score_cnt += len(scores)
+        if num_modules and submitted_cnt == num_modules:
+            completed_all += 1  # define “completion” as submitted all modules
+
+        # per-location
+        lk = loc_key(s["location"])
+        if lk not in per_loc:
+            per_loc[lk] = {
+                "name": loc_name(s["location"]),
+                "students": 0, "attended": 0, "submitted": 0,
+                "score_sum": 0, "score_cnt": 0
+            }
+        per_loc[lk]["students"] += 1
+        per_loc[lk]["attended"] += attended_cnt
+        per_loc[lk]["submitted"] += submitted_cnt
+        per_loc[lk]["score_sum"] += sum(scores)
+        per_loc[lk]["score_cnt"] += len(scores)
+
+    active_students = sum(1 for s in students if s["attendance"] > 0)
+
+    # ---- totals (all from CSVs) ----
+    totals = {
+        "total_students": num_students,
+        "total_active_students": active_students,
+        "avg_attendance_pct": _pct(total_attended, num_students * num_modules),
+        "assignment_rate_pct": _pct(total_submitted, num_students * num_modules),
+        "avg_score": round(total_score_sum/total_score_cnt, 1) if total_score_cnt else 0.0,
+        "completion_rate_pct": _pct(completed_all, num_students),
     }
-    return render(request, "dashboard/index.html", context)
+
+    # ---- locations_meta ----
+    locations_meta = []
+    for key, v in per_loc.items():
+        denom = v["students"] * num_modules
+        locations_meta.append({
+            "key": key,
+            "name": v["name"],
+            "students": v["students"],
+            "attendance": _pct(v["attended"], denom),
+            "assign_rate": _pct(v["submitted"], denom),
+            "avg_score": round(v["score_sum"]/v["score_cnt"], 1) if v["score_cnt"] else 0.0,
+        })
+    locations_meta.sort(key=lambda x: x["name"])
+    
+    # render single-page index (your tabs live here)
+    return render(request, "dashboard/index.html", {
+        "modules": modules,                       # for charts
+        "students": students,                     # enriched table rows
+        "locations_meta": locations_meta,         # cards/charts
+        "totals": totals,                         # KPI cards
+        "progress_by_student": progress_by_student,  # for per-student modal details
+    })

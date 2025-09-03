@@ -4,3 +4,7 @@ window.contextModules = JSON.parse(document.getElementById("modules-json")?.text
 window.contextStudents = JSON.parse(document.getElementById("students-json")?.textContent || "[]");
 window.contextLocations = JSON.parse(document.getElementById("locations-json")?.textContent || "[]");
 window.contextTotals = JSON.parse(document.getElementById("totals-json")?.textContent || "{}");
+
+// after DOMContentLoaded
+var p = document.getElementById("progress-json");
+window.contextProgress = p ? JSON.parse(p.textContent) : {};

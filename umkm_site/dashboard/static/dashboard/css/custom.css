@@ -1,5 +1,5 @@
 /* dashboard/static/dashboard/css/custom.css */
-.gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+.gradient-bg { background: linear-gradient(135deg, #0A2342 0%, #19376D 100%); }
 .card-shadow { box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
 .tab-button.active { border-color: #3b82f6; color: #2563eb; }
 .hidden { display: none; }
